@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Updator - Alternative App Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --gray: #95a5a6;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 20px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 30px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .search-bar input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .user-actions button {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .user-actions button:hover {
+            transform: scale(1.1);
+        }
+
+        /* Main Content */
+        main {
+            padding: 30px 0;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title h2 {
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .section-title a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* App Grid */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .app-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-icon {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .app-info {
+            padding: 15px;
+        }
+
+        .app-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .app-developer {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .app-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .app-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--warning);
+        }
+
+        .app-size {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .app-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #dde4e6;
+        }
+
+        .btn-update {
+            background: var(--success);
+            color: white;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-update:hover {
+            background: #27ae60;
+        }
+
+        /* Updates Section */
+        .updates-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .update-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .update-item:last-child {
+            border-bottom: none;
+        }
+
+        .update-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+
+        .update-details {
+            flex: 1;
+        }
+
+        .update-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .update-version {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .update-description {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 40px 0 20px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-column h3 {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column ul li a {
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column ul li a:hover {
+            color: white;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #bdc3c7;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .search-bar {
+                margin: 10px 0;
+                max-width: 100%;
+            }
+
+            .app-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .app-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>App Updator</span>
+                </div>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search for apps, games, and more...">
+                </div>
+                <div class="user-actions">
+                    <button><i class="fas fa-bell"></i></button>
+                    <button><i class="fas fa-user-circle"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Updates Section -->
+        <section class="updates-section">
+            <div class="section-title">
+                <h2>Available Updates</h2>
+                <a href="#">Update All</a>
+            </div>
+            <div id="updateList">
+                <!-- Update items will be dynamically added here -->
+            </div>
+        </section>
+
+        <!-- Featured Apps -->
+        <section>
+            <div class="section-title">
+                <h2>Featured Apps</h2>
+                <a href="#">See All</a>
+            </div>
+            <div class="app-grid" id="featuredApps">
+                <!-- Featured apps will be dynamically added here -->
+            </div>
+        </section>
+
+        <!-- Popular Apps -->
+        <section>
+            <div class="section-title">
+                <h2>Popular Apps</h2>
+                <a href="#">See All</a>
+            </div>
+            <div class="app-grid" id="popularApps">
+                <!-- Popular apps will be dynamically added here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>App Updator</h3>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>For Developers</h3>
+                    <ul>
+                        <li><a href="#">Developer Console</a></li>
+                        <li><a href="#">Publish Your App</a></li>
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">API Reference</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Policies</h3>
+                    <ul>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Content Policy</a></li>
+                        <li><a href="#">Security</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Community</a></li>
+                        <li><a href="#">Report Issue</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2023 App Updator. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sample app data
+        const apps = [
+            {
+                id: 1,
+                name: "Photo Editor Pro",
+                developer: "Creative Labs",
+                version: "3.2.1",
+                newVersion: "3.5.0",
+                size: "45 MB",
+                rating: 4.7,
+                icon: "https://via.placeholder.com/150/3498db/FFFFFF?text=PE",
+                description: "New filters and editing tools added. Performance improvements."
+            },
+            {
+                id: 2,
+                name: "Music Stream",
+                developer: "AudioTech",
+                version: "2.0.5",
+                newVersion: "2.3.0",
+                size: "78 MB",
+                rating: 4.5,
+                icon: "https://via.placeholder.com/150/e74c3c/FFFFFF?text=MS",
+                description: "Offline listening mode. Enhanced audio quality."
+            },
+            {
+                id: 3,
+                name: "Fitness Tracker",
+                developer: "HealthPlus",
+                version: "1.8.3",
+                newVersion: "2.0.0",
+                size: "62 MB",
+                rating: 4.8,
+                icon: "https://via.placeholder.com/150/2ecc71/FFFFFF?text=FT",
+                description: "Major update with new workout plans and social features."
+            },
+            {
+                id: 4,
+                name: "Task Manager",
+                developer: "Productivity Inc",
+                version: "4.1.0",
+                newVersion: "4.2.5",
+                size: "32 MB",
+                rating: 4.6,
+                icon: "https://via.placeholder.com/150/f39c12/FFFFFF?text=TM",
+                description: "Bug fixes and UI improvements for better user experience."
+            },
+            {
+                id: 5,
+                name: "Weather Forecast",
+                developer: "Climate Systems",
+                version: "5.2.1",
+                newVersion: "5.5.0",
+                size: "41 MB",
+                rating: 4.4,
+                icon: "https://via.placeholder.com/150/9b59b6/FFFFFF?text=WF",
+                description: "Added severe weather alerts and extended forecast."
+            },
+            {
+                id: 6,
+                name: "Finance Tracker",
+                developer: "Money Matters",
+                version: "3.7.2",
+                newVersion: "4.0.1",
+                size: "58 MB",
+                rating: 4.9,
+                icon: "https://via.placeholder.com/150/34495e/FFFFFF?text=FT",
+                description: "Complete redesign with new investment tracking features."
+            }
+        ];
+
+        // Function to generate update items
+        function generateUpdateItems() {
+            const updateList = document.getElementById('updateList');
+            
+            apps.forEach(app => {
+                const updateItem = document.createElement('div');
+                updateItem.className = 'update-item';
+                updateItem.innerHTML = `
+                    <img src="${app.icon}" alt="${app.name}" class="update-icon">
+                    <div class="update-details">
+                        <div class="update-name">${app.name}</div>
+                        <div class="update-version">Version ${app.newVersion} • ${app.size}</div>
+                        <div class="update-description">${app.description}</div>
+                    </div>
+                    <button class="btn btn-update" data-id="${app.id}">
+                        <i class="fas fa-download"></i> Update
+                    </button>
+                `;
+                updateList.appendChild(updateItem);
+            });
+        }
+
+        // Function to generate app cards
+        function generateAppCards(containerId, appCount) {
+            const container = document.getElementById(containerId);
+            
+            for (let i = 0; i < appCount && i < apps.length; i++) {
+                const app = apps[i];
+                const appCard = document.createElement('div');
+                appCard.className = 'app-card';
+                appCard.innerHTML = `
+                    <img src="${app.icon}" alt="${app.name}" class="app-icon">
+                    <div class="app-info">
+                        <div class="app-name">${app.name}</div>
+                        <div class="app-developer">${app.developer}</div>
+                        <div class="app-meta">
+                            <div class="app-rating">
+                                <i class="fas fa-star"></i>
+                                <span>${app.rating}</span>
+                            </div>
+                            <div class="app-size">${app.size}</div>
+                        </div>
+                        <div class="app-actions">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-download"></i> Install
+                            </button>
+                            <button class="btn btn-secondary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(appCard);
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            generateUpdateItems();
+            generateAppCards('featuredApps', 4);
+            generateAppCards('popularApps', 6);
+            
+            // Add event listeners for update buttons
+            const updateButtons = document.querySelectorAll('.btn-update');
+            updateButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const appId = this.getAttribute('data-id');
+                    const app = apps.find(a => a.id == appId);
+                    
+                    // Show update confirmation
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+                    this.disabled = true;
+                    
+                    // Simulate update process
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-check"></i> Updated';
+                        this.style.background = '#95a5a6';
+                        
+                        // Show notification
+                        showNotification(`${app.name} has been updated to version ${app.newVersion}`);
+                    }, 2000);
+                });
+            });
+            
+            // Add event listeners for install buttons
+            const installButtons = document.querySelectorAll('.btn-primary');
+            installButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const appName = this.closest('.app-card').querySelector('.app-name').textContent;
+                    
+                    // Show installation confirmation
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Installing...';
+                    this.disabled = true;
+                    
+                    // Simulate installation process
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-check"></i> Installed';
+                        this.style.background = '#95a5a6';
+                        
+                        // Show notification
+                        showNotification(`${appName} has been installed successfully`);
+                    }, 1500);
+                });
+            });
+        });
+
+        // Function to show notifications
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: var(--success);
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1000;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
